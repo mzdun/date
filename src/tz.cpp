@@ -427,6 +427,11 @@ CONSTCD14 const sys_seconds min_seconds = sys_days(min_year/min_day);
 
 #ifndef _WIN32
 
+#if USE_OS_TZDB
+// USE_OS_TZDB is POSIX-only (see tz.h)
+static CONSTDATA char folder_delimiter = '/';
+#endif  // USE_OS_TZDB
+
 static
 std::string
 discover_tz_dir()
