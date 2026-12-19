@@ -3598,16 +3598,23 @@ init_tzdb()
     }
     else
     {
-        db->version = get_version(install);
+        try
+        {
+            db->version = get_version(install);
+        }
+        catch (const std::runtime_error&)
+        {
+            // The folder exists, but has no readable version (e.g. a previous
+            // download was interrupted); treat it as stale and reinstall.
+            db->version.clear();
+        }
         auto rv = remote_version();
         if (!rv.empty() && db->version != rv)
         {
             if (remote_download(rv))
-            {
                 remote_install(rv);
-                db->version = get_version(install);
-            }
         }
+        db->version = get_version(install);
     }
 #else  // !AUTO_DOWNLOAD
     if (!file_exists(install))
